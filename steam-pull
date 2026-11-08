@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# steam-pull <appid> [username] — fetch a Steam app into the stockpile depot
+set -euo pipefail
+
+APPID="${1:?Usage: steam-pull <appid> [steam-username]}"
+USERNAME="${2:-anonymous}"
+
+STEAM_HOME="$HOME/.local/share/steamcmd-container"
+DEPOT_ROOT="$HOME/gameservers/stockpile/steamdepot"
+
+mkdir -p "$STEAM_HOME" "$DEPOT_ROOT/$APPID"
+
+podman run --rm -it \
+  --security-opt label=disable \
+  --user 0:0 \
+  -v "$STEAM_HOME":/home/steam \
+  -v "$DEPOT_ROOT/$APPID":/install \
+  localhost/steamcmd-runner:latest \
+  /home/steam/steamcmd.sh \
+  +@sSteamCmdForcePlatformType windows \
+  +force_install_dir /install \
+  +login "$USERNAME" \
+  +app_update "$APPID" validate \
+  +quit
