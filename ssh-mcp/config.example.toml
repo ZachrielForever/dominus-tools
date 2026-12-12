@@ -1,0 +1,14 @@
+# Copy to ~/.config/ssh-mcp/config.toml and edit.
+
+[server]
+# When SSH_MCP_TOKEN is set in the server's environment, the HTTP transport
+# requires `Authorization: Bearer <token>`. Leave unset for stdio-only use.
+# token_env = "SSH_MCP_TOKEN"
+# Optional allowlist of ssh-config aliases the server will connect to.
+# allowed_hosts = ["helius", "talos", "vox", "yggdrasil"]
+
+[policy]
+# Regex blocklist applied to every exec command before it runs.
+# Empty list = full access. Examples:
+# blocked_patterns = ["rm\\s+-rf\\s+/", "mkfs", "dd\\s+.*of=/dev/"]
+blocked_patterns = []
