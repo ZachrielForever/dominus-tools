@@ -21,15 +21,28 @@ audit-logged, and an optional policy blocklist can gate commands.
 pip install -e ./ssh-mcp   # or: pipx run --spec ./ssh-mcp ssh-mcp
 ```
 
-## Node setup (once per node)
+## Node setup (once per node) — scripted
+
+From the server host (helius), with ssh access to every node as your normal
+sudo-capable user:
 
 ```bash
-# on the host that runs the server (e.g. helius)
+./scripts/setup-fleet.sh                 # all default hosts
+./scripts/setup-fleet.sh talos vox      # just some
+```
+
+`setup-fleet.sh` generates `~/.ssh/id_legion_mcp` if missing, then for each
+host runs `setup-node.sh` over ssh, which creates the `legion-mcp` user,
+installs the pubkey, and writes a command-specific sudoers drop-in
+(`/etc/sudoers.d/legion-mcp`, validated with `visudo -c`). Never
+`NOPASSWD: ALL`. For the aegis MacBook, see the note inside `setup-node.sh`
+(`sysadminctl -addUser` instead of `useradd`).
+
+Manual equivalent, if you prefer:
+
+```bash
 ssh-keygen -t ed25519 -f ~/.ssh/id_legion_mcp -C legion-mcp
-# on each node: add the pubkey to a dedicated low-priv user, e.g.
-#   useradd -m legion-mcp; install -d -m700 ~legion-mcp/.ssh
-#   echo '<pubkey>' >> ~legion-mcp/.ssh/authorized_keys
-# command-specific sudoers only, never NOPASSWD: ALL
+ssh <node> 'sudo bash -s' -- "$(cat ~/.ssh/id_legion_mcp.pub)" < scripts/setup-node.sh
 ```
 
 `~/.ssh/config` on the server host:
